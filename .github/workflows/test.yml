@@ -1,0 +1,26 @@
+name: Check exhibit
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.mjs
+      - run: node scripts/offline.mjs
+      - run: node scripts/model.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exhibit-and-car
+          path: |
+            FED-002-Exhibit.html
+            FED-002-MP4-4.glb
+          retention-days: 7

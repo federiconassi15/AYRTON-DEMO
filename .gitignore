@@ -1,0 +1,12 @@
+work/
+__pycache__/
+*.pyc
+*.blend1
+*.glb
+*.blend
+FED-002-Exhibit.html
+FED-002-Engineering-The-Legend.mp4
+.env*
+.DS_Store
+
+.venv/
