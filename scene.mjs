@@ -1,9 +1,23 @@
+import {count,packed} from './visibility.mjs'
 import {pedal} from './pedal.mjs'
 import {O,T,I,M,RX,RY,mm,pt,add,sub,mul,lerp,clamp,smooth,ease,mix,cos,sin,Mesh} from './geometry.mjs'
 import {chassis,shadows} from './car.mjs'
 import {motor} from './motor.mjs'
 export function build(){
- let model=new Mesh();shadows(model);chassis(model);motor(model);pedal(model);return model.finish()
+ let model=new Mesh();shadows(model)
+ const offset=model.vertices.length
+ chassis(model)
+ // Static car only. Keep the independent moving engine free of chassis shadows.
+ const buf=model.vertices
+ if(buf.length-offset===count*13){
+  const occ=atob(packed)
+  for(let i=0,k=offset;i<count;i++,k+=13){
+   const f=((occ.charCodeAt(i>>1)>>(4*(i&1)))&15)/15
+   const vis=.49+.51*(f**.74)
+   for(let j=6;j<9;j++)buf[k+j]*=vis
+  }
+ }
+ motor(model);pedal(model);return model.finish()
 }
 export function assembly(x){
  const lift=ease(x,.31,.89),strip=ease(x,.064,.416),away=ease(x,.53,1)
@@ -18,6 +32,7 @@ export function transforms(model,state){
  const a=assembly(x),groups=[]
  for(let i=0;i<model.parts.length;i++){
   const p=model.parts[i]
+  if(solo&&x===0&&solo!==p.id)continue
   if(!!state.pedal!==(p.group==='pedal'))continue
   let matrix=a.car,alpha=1,hot=selection===p.id?1:0
   switch(p.group){
@@ -26,11 +41,11 @@ export function transforms(model,state){
     if(p.parent==='engine'){matrix=a.engine;alpha=p.opacity*smooth(x,.59,.98)*(1-explode*.69)*(1-cut*.73);matrix=mm(matrix,T(0,-.344*explode))}
     else alpha=p.opacity*(1-smooth(x,.39,.69))
     break
-   case 'car':alpha=1-smooth(x,.545,.825);break
-   case 'cover':matrix=a.body;alpha=1-smooth(x,.209,.345);break
+   case 'car':alpha=(p.opacity??1)*(1-smooth(x,.545,.825));break
+   case 'cover':matrix=a.body;alpha=(1-(state.open||0))*(1-smooth(x,.209,.345));break
    case 'rig':matrix=mm(a.engine,T(0,-.17*(1-rig)));alpha=rig;break
    case 'engine':{
-    if(x<=.006)continue
+    if(x<=.006&&!state.open&&!hidden?.has('fairing')&&!hidden?.has('sidepods'))continue
     matrix=M(a.engine,T(...mul(p.move,explode)),p.motion?p.motion(e):I)
     if(p.kind==='flow')alpha=cut*(1-explode)*p.light(e)
     else if(!internal.includes(p.kind))alpha=1-cut
@@ -40,7 +55,7 @@ export function transforms(model,state){
    }
   }
   if(alpha<.005||hidden?.has(p.id))continue
-  groups.push({p,matrix,alpha,hot,i,point:pt(matrix,p.center)})
+  groups.push({p,matrix,alpha,hot,i,point:pt(matrix,p.focus||p.center)})
  }
  // Solid depth first, then the soft shadow layer and fading assemblies.
  return groups.sort((a,b)=>pass(a)-pass(b))

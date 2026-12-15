@@ -8,10 +8,10 @@ const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const text=(id,t)=>{const a=$(id);if(a.textContent!==String(t))a.textContent=t}
 const show=(id,on)=>{$(id).hidden=!on},press=(id,on)=>$(id).setAttribute('aria-pressed',String(on))
 const view=$('view'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),sound=audioRig()
-const e=engine(),state={x:0,explode:0,rig:0,cut:0,e,selection:null,solo:null,hidden:new Set()}
+const e=engine(),state={x:0,open:0,explode:0,rig:0,cut:0,e,selection:null,solo:null,hidden:new Set()}
 let mode='home',want=0,modeTarget=0,spin=!reduce.matches,motionless=reduce.matches
 let bench=false,flow=false,turn=true,tag=false,grip=0,key=0,pressTime=0,throttleTarget=0
-let zoom=1,heading=0,tilt=0,pan=O,drift=0,selected=null,scene,model,vis=[],cam,lastTime=0,acc=0,live=true,dirty=true,timer
+let liftTarget=0,viewpoint=null,zoom=1,heading=0,tilt=0,pan=O,drift=0,selected=null,scene,model,vis=[],cam,lastTime=0,acc=0,live=true,dirty=true,timer
 let sample=0,count=0,autofps=0,lastGauge=0,drawn=false
 const controls=new Map(),moving=()=>Math.abs(want-state.x)>.00001
 const frame=()=>new Promise(requestAnimationFrame)
@@ -25,12 +25,16 @@ function auto(v){
 function clearFocus(){
  selected=null;state.selection=null;show('detail',false);$('parts').value='';dirty=true
 }
+function bodywork(on){
+ liftTarget=+on;press('bodywork',on);text('bodywork',on?'Fit bodywork':'Lift bodywork');dirty=true
+}
 function reset(focus=true){
+ viewpoint=null;$('angleView').value='default' 
  zoom=1;heading=tilt=0;pan=O;drift=0;dirty=true
  if(focus)clearFocus()
 }
 function restore(){
- state.hidden.clear();state.solo=null;clearFocus();show('show',false)
+ state.hidden.clear();state.solo=null;bodywork(false);clearFocus();show('show',false)
  all('[data-solo]').forEach(a=>a.setAttribute('aria-pressed','false'));reset()
 }
 function tags(on){
@@ -45,14 +49,17 @@ function tags(on){
 function inspect(p){
  if(!p||moving()||bench||p.group==='shade')return
  if(mode==='home')go('car')
- if(p.group==='engine'&&(!want||p.kind==='flow'))return
+ if(p.group==='engine'&&!want){notify('Explore the engine to inspect individual parts');return}
+ if(p.kind==='flow')return
+ if(p.group==='cover'&&liftTarget)bodywork(false)
  state.hidden.delete(p.id)
+ if(p.id.startsWith('brake')){state.hidden.add(p.id.replace('brakeF','front').replace('brakeR','rear'));show('show',true)}
  if(state.solo&&![p.id,p.kind].includes(state.solo))restore()
  if(mode==='cut'&&!['valves','rotor','turbo','impeller'].includes(p.kind))go('engine')
  auto(false);tags(false);reset(false);selected=p;state.selection=p.id
  $('parts').value=p.id
  text('partgroup',(want?'Power unit':'MP4/4')+'   /   '+(p.kind||'Chassis'))
- text('partname',p.title);text('info',p.info);show('detail',true);show('isolate',!!want)
+ text('partname',p.title);text('info',p.info);show('detail',true);show('isolate',true)
  text('isolate',state.solo===p.id?'Restore':'Isolate');sound.click(685);dirty=true
 }
 function populate(){
@@ -65,7 +72,7 @@ function panels(){
  for(let id of ['intro','actions','caption'])show(id,home&&!busy)
  show('workspace',!home&&!busy);show('back',!home||busy);show('tools',!busy);show('track',busy)
  text('back',busy?(want?'←  Cancel extraction':'↗  Extract again'):ext?'←  Exhibition':'←  Return to car')
- show('nameplate',exam);show('partsbar',exam);show('focusbar',exam&&want);show('modes',want);show('exterior',ext)
+ show('nameplate',exam);show('partsbar',exam);show('focusbar',exam&&want);show('modes',want);show('exterior',ext);show('angles',ext)
  show('apart',mode==='explode');show('cycle',mode==='cut');show('bench',bench)
  text('subtitle',ext?'1988   /   Chassis':'1988   /   Power unit')
  text('title',ext?'McLaren MP4/4':'Honda RA168E')
@@ -115,6 +122,26 @@ function bind(){
  $('back').onclick=()=>go(moving()&&!want?'engine':'home')
  all('#modes button').forEach(el=>el.onclick=()=>go(el.dataset.mode))
  $('tags').onclick=()=>tags(!tag)
+ $('bodywork').onclick=()=>{
+  if(state.solo)restore()
+  clearFocus();tags(false);bodywork(!liftTarget)
+ }
+ $('angleView').onchange=()=>{
+  const id=$('angleView').value
+  auto(false);restore();tags(false);$('angleView').value=id
+  const views={
+   profile:[[0,.386,0],0,.052,2.77,7.5],
+   front:[[-1.761,.218,0],-1.159,.251,1.51,2.65],
+   cockpit:[[-.303,.431,.012],1.143,.671,.647,2.13],
+   rear:[[1.602,.436,0],.971,.354,1.87,2.74],
+   overhead:[[0,.295,0],0,1.508,2.88,5.4],
+   brake:[[-1.353,.313,.98],-.444,.22,.539,2.41],
+   motor:[[.846,.277,0],.512,.767,1.278,2.7]
+  }
+  viewpoint=views[id]
+  if(id==='brake'){state.hidden.add('front1');show('show',true)}
+  if(id==='motor')bodywork(true)
+ }
  $('parts').onchange=ev=>{let p=model.parts.find(p=>p.id===ev.target.value);p?inspect(p):reset()}
  $('close').onclick=()=>reset()
  $('show').onclick=restore
@@ -146,7 +173,7 @@ function bind(){
  for(let name of ['pointerup','pointercancel','lostpointercapture'])$('pedal').addEventListener(name,release)
  $('audio').onclick=async()=>{
   try{
-   await sound.enable(!sound.enabled);press('audio',sound.enabled)
+   await sound.enable(!sound.enabled);press('audio',sound.enabled);$('audio').setAttribute('aria-label',sound.enabled?'Sound on':'Sound off')
    $('audio').querySelector('span').textContent=sound.enabled?'Sound on':'Sound off'
    $('waves').setAttribute('d',sound.enabled?'M15 8Q19 12 15 16M19 5Q25 12 19 19':'m16 9 6 6m0-6-6 6')
    sound.click();if(sound.enabled)notify('Sound on · synthesized engine')
@@ -214,7 +241,8 @@ function toward(a,b,k){return Math.abs(b-a)<.0004?b:mix(a,b,k)}
 function cameraFor(width,height){
  let aspect=width/height,v=framing(state.x,state.explode,state.rig),mobile=width<=760||height<=530,portrait=aspect<1.05
  const a=assembly(state.x)
- v.az+=heading+drift;v.el=clamp(v.el+tilt,state.x===1?-1.52:.028,1.52)
+ if(viewpoint&&mode==='car'&&!selected)[v.at,v.az,v.el,v.span,v.lens]=viewpoint
+ v.az+=heading+(mode==='home'?.77*Math.sin(drift):drift);v.el=clamp(v.el+tilt,state.x===1?-1.52:.028,1.52)
  let shift=[0,0],z=state.x,home=mode==='home'
  let carScale=Math.max(1.05,1.83/aspect),engScale=Math.max(1.23,1.5/aspect)
  if(mobile){
@@ -226,12 +254,21 @@ function cameraFor(width,height){
   if(bench)engScale=Math.max(1.43,2.1/aspect)
  }
  v.span*=mix(carScale,engScale,z)
+ if(viewpoint&&!selected){shift=portrait?[0,-.024]:[.052,-.014]}
  if(selected){
   const item=vis.find(t=>t.p===selected)
   if(item){
    v.at=item.point
-   v.span=Math.max(want?.225:.62,selected.size*(mobile?1.6:1.55))*Math.max(1,1/aspect)
-   shift=mobile?[0,.135]:[-.17,.01]
+   let extent=selected.extent||selected.size
+   v.span=Math.max(want?.231:.37,extent*(want?1.97:1.45))*Math.max(1,1.21/aspect)
+   if(!want){
+    const id=selected.id,side=id.endsWith('-1')?-1:1
+    if(id==='steering'||id==='cockpit'){v.at=[-.297,.421,.032];v.az=1.19+heading;v.el=clamp(.65+tilt,.02,1.5);v.span=(id==='steering'?.74:1.02)*Math.max(1,.96/aspect)}
+    if(id==='helmet'){v.az=-2.3+heading;v.el=clamp(.155+tilt,.02,1.5)}
+    if(/^(front|rear|brake).*1$/.test(id)){v.az=(side>0?-.38:-PI+.38)+heading;v.el=clamp(.178+tilt,.02,1.5)}
+    
+   }
+   shift=mobile?(portrait?[0,.146]:[-.2,-.088]):[-.089,-.05]
   }
  }else if(state.solo==='rotor'||state.solo==='valves'){
   v.at=add(a.center,[0,state.solo==='valves'?.189+state.explode*.247:.036-state.explode*.06,0])
@@ -244,11 +281,15 @@ let pos
 function update(t){
  const elapsed=Math.min(.18,(t-(lastTime||t))/1000);lastTime=t
  if(!live||document.hidden)return requestAnimationFrame(update)
- let advance=dirty||spin||bench||moving()||state.explode!==modeTarget||state.cut!==+flow||state.rig!==+bench||mode==='cut'&&turn||e.rpm>0||!$('fps').hidden
- if(!advance){sample=t;count=0;return requestAnimationFrame(update)}
+ let advance=dirty||state.open!==liftTarget||spin||bench||moving()||state.explode!==modeTarget||state.cut!==+flow||state.rig!==+bench||mode==='cut'&&turn||e.rpm>0||!$('fps').hidden
+ if(!advance){
+  if(scene.cpu&&cam&&!state.still){state.still=true;vis=scene.render(cam,state,null)}
+  sample=t;count=0;return requestAnimationFrame(update)
+ }
+ state.still=false
  dirty=false
  const fast=motionless?1:1-Math.exp(-elapsed*9),med=motionless?1:1-Math.exp(-elapsed*6)
- state.explode=toward(state.explode,modeTarget,fast);state.cut=toward(state.cut,+flow,fast);state.rig=toward(state.rig,+bench,fast)
+ state.open=toward(state.open,liftTarget,fast);state.explode=toward(state.explode,modeTarget,fast);state.cut=toward(state.cut,+flow,fast);state.rig=toward(state.rig,+bench,fast)
  if(moving()){
   const x=state.x
   if(want||state.explode<.04&&state.rig<.04&&state.cut<.04)state.x=motionless?want:clamp(x+(want?1:-1)*elapsed/4.85)
@@ -257,7 +298,7 @@ function update(t){
   if((x-.22)*(state.x-.22)<0||(x-.74)*(state.x-.74)<0)sound.click(295)
   if(!moving()){state.x=want;panels();sound.click(718)}
  }
- if(spin)drift+=elapsed*(want?.138:.057)
+ if(spin)drift+=elapsed*(want?.138:.064)
  if(pressTime)throttleTarget=clamp(.17+(performance.now()-pressTime)/890)
  acc+=elapsed
  while(acc>=dt){

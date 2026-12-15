@@ -178,3 +178,19 @@ progress::-webkit-progress-bar{background:#dfdfdb}progress::-webkit-progress-val
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body.still *{transition:none!important}
+
+#angles{position:absolute;display:flex;align-items:center;gap:7px;left:var(--space);bottom:calc(var(--edge) + 77px)}
+#angles>*{min-height:38px;font-size:12px;padding:0 13px}
+#angleView{width:136px}
+#angleView:focus-visible,#bodywork:focus-visible{outline:2px solid #d62b17}
+body[data-mode=car] #detail{bottom:auto}
+@media(max-width:760px),(max-height:530px){
+ #angles{bottom:calc(var(--edge) + 62px)}
+ #angles>*{min-height:35px;font-size:11px;padding:0 10px}
+ #angleView{width:119px}
+ body[data-mode=car] #detail{bottom:calc(var(--edge) + 105px)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ body[data-mode=car] #detail{bottom:auto}
+ #angles{bottom:68px}
+}

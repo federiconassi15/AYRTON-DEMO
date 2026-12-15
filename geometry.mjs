@@ -26,7 +26,7 @@ export function screen(c,p){let v=sub(p,c.eye),k=c.d/-dot(c.n,v)/c.span
  return [.5+c.shift[0]*.5+k*dot(c.r,v)/c.aspect,.5-c.shift[1]*.5-k*dot(c.u,v)]}
 // The last float in a finish controls the studio shader.
 export const colors={
- white:[.97,.966,.947,.13,0],red:[1,.095,.043,.15,0], ruby:[.68,.04,.021,.22,0],
+ plexi:[.081,.105,.135,.08,7],lcd:[.52,.57,.405,.3,0],white:[.973,.972,.964,.15,0],red:[1,.108,.056,.146,0], ruby:[.68,.04,.021,.22,0],
  tyre:[.109,.107,.116,.68,2],rubber:[.092,.096,.105,.62,0],carbon:[.126,.134,.15,.34,3],
  black:[.048,.052,.059,.4,0],enamel:[.082,.085,.093,.15,0],rim:[.104,.112,.127,.21,1],
  gold:[.93,.655,.24,.25,1],brass:[.71,.454,.185,.27,1],blue:[.055,.23,.55,.24,1],
@@ -109,7 +109,8 @@ export class Mesh {
   }
  }
  decal(slot,origin,h,v,curve=null,n=1,m=1){
-  this.patch(n,m,(a,b)=>curve?curve(a,b):add(origin,add(mul(h,a-.5),mul(v,.5-b))),'label',false,(a,b)=>[a,(slot+b)/16])
+  const width=({1:176,2:176,17:176,18:192,21:376,23:288}[slot]||1024)/1024
+  this.patch(n,m,(a,b)=>curve?curve(a,b):add(origin,add(mul(h,a-.5),mul(v,.5-b))),'label',false,(a,b)=>[.5+(a-.5)*width,(slot+b)/32])
  }
  finish(){
   for(const p of this.parts){p.materials=[...p.materials];p.center=lerp(p.min,p.max,.5);p.size=Math.max(...sub(p.max,p.min))}

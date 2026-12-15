@@ -6,7 +6,7 @@ export function software(canvas,model,img){
  atlas.width=img.width;atlas.height=img.height
  const ink=atlas.getContext('2d');ink.drawImage(img,0,0)
  const bitmap=ink.getImageData(0,0,img.width,img.height).data
- let w,h,pixels,ids,zbuf,stamp=0,limit=900,groups=[]
+ let w,h,pixels,ids,zbuf,stamp=0,limit=1160,groups=[],eye=[0,0,1],quality="Auto"
  const {vertices:v,indices:f}=model,n=v.length/13
  const pts=new Float32Array(n*6),seen=new Int32Array(n)
  function project(i,m,a,hot,x,y,W,H){
@@ -18,10 +18,17 @@ export function software(canvas,model,img){
   pts[j+2]=1/z
   let nx=v[k+3],ny=v[k+4],nz=v[k+5]
   let up=a[1]*nx+a[5]*ny+a[9]*nz,side=a[0]*nx+a[4]*ny+a[8]*nz
-  let met=v[k+10]===1,t=Math.abs(.81*up-.43*side+.38*nz)
-  let l=met?.52+.7*t:.71+.34*t
-  let p=met?.34*Math.pow(t,11):.09*Math.pow(t,7)
-  const r=hot?.38:0
+  let forward=a[2]*nx+a[6]*ny+a[10]*nz
+  let facing=eye[0]*side+eye[1]*up+eye[2]*forward
+  if(facing<0){side=-side;up=-up;forward=-forward;facing=-facing}
+  let met=v[k+10]===1,t=Math.max(0,.81*up-.43*side+.38*forward)
+  let rough=v[k+9],ref=2*facing*up-eye[1],strip=Math.max(0,1-Math.abs(ref-.55)*3.95)
+  let rim=1-facing;rim*=rim;rim*=rim
+  let l=met?.54+.46*t+.33*strip:.728+.124*up+.196*t
+  let p=met?.137*strip*strip+.081*rim:.094*strip*strip*(1-rough)+.104*rim*(1-rough)
+  if(v[k+10]===2){l=.63+.78*t+.18*up;p=.035*rim+.029*strip}
+  if(v[k+10]===6){l=1;p=0}
+  const r=hot?.25:0
   pts[j+3]=255*((1-r)*(v[k+6]*l+p)+r)
   pts[j+4]=255*((1-r)*(v[k+7]*l+p)+.19*r)
   pts[j+5]=255*((1-r)*(v[k+8]*l+p)+.1*r)
@@ -48,11 +55,13 @@ export function software(canvas,model,img){
      else{
       let off=((q*img.height|0)*img.width+(u*img.width|0))*4
       if(bitmap[off+3]<100)continue
-      r=bitmap[off];g=bitmap[off+1];b=bitmap[off+2]
+      const shade=.94
+      r=bitmap[off]*shade;g=bitmap[off+1]*shade;b=bitmap[off+2]*shade
      }
     }else{
      r=l*pts[A+3]+s*pts[B+3]+t*pts[C+3];g=l*pts[A+4]+s*pts[B+4]+t*pts[C+4];b=l*pts[A+5]+s*pts[B+5]+t*pts[C+5]
     }
+    if(kind===2){const g0=((Math.imul(pos,2654435761)>>>27)-15)*.25;r+=g0;g+=g0;b+=g0}
     if(kind!==5){zbuf[pos]=depth;ids[pos]=group}
     pos*=4
     pix[pos]=r*alpha+pix[pos]*(1-alpha);pix[pos+1]=g*alpha+pix[pos+1]*(1-alpha);pix[pos+2]=b*alpha+pix[pos+2]*(1-alpha)
@@ -60,7 +69,7 @@ export function software(canvas,model,img){
   }
  }
  function batch(cam0,arr,x,y,W,H){
-  stamp++
+  stamp++;eye=cam0.n
   for(let q=0;q<arr.length;q++){
    const {p,matrix:a,hot,alpha}=arr[q],m=mm(cam0.vp,a)
    for(let l=p.start;l<p.start+p.count;l+=3){
@@ -71,10 +80,10 @@ export function software(canvas,model,img){
   }
  }
  return {
-  cpu:true,quality(q){limit=({Auto:900,Performance:540,Balanced:900,Ultra:1400})[q]},
-  adapt(rate){if(rate<12&&limit===900)limit=680},
+  cpu:true,quality(q){quality=q;limit=({Auto:1160,Performance:660,Balanced:1060,Ultra:1780})[q]},
+  adapt(rate){if(quality==='Auto'&&rate<12)limit=860},
   render(cam,state,rect){
-   let sc=Math.min(1,limit/Math.max(innerWidth,innerHeight)),W=Math.round(innerWidth*sc),H=Math.round(innerHeight*sc)
+   let crisp=state.still&&quality!=="Performance",sc=Math.min(crisp?2:1.45,(crisp?2050:limit)/Math.max(innerWidth,innerHeight)),W=Math.round(innerWidth*sc),H=Math.round(innerHeight*sc)
    if(W!==w||H!==h){canvas.width=w=W;canvas.height=h=H;pixels=ctx.createImageData(w,h);ids=new Uint16Array(w*h);zbuf=new Float32Array(w*h)}
    new Uint32Array(pixels.data.buffer).fill(0xfff6f8f8);ids.fill(0);zbuf.fill(0)
    groups=transforms(model,state);batch(cam,groups,0,0,w,h)

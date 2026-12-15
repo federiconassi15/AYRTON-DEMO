@@ -15,7 +15,7 @@
 <header>
  <div class="brand"><button id="home" aria-label="Return to exhibition">FED<span>.</span></button><div class="line"></div><div class="small">AI Experiments <b>/</b> 002</div></div>
  <div class="right"><button id="back" class="bare" hidden>← &nbsp; Return to car</button>
- <button id="audio" aria-pressed="false" class="bare"><svg viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2Z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg><span>Sound off</span></button>
+ <button id="audio" aria-label="Sound off" aria-pressed="false" class="bare"><svg viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2Z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg><span>Sound off</span></button>
  <button id="about" class="circle" aria-label="Guide and settings" title="Guide and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button></div>
 </header>
 <main>
@@ -29,6 +29,10 @@
  <section id="workspace" hidden>
   <div id="nameplate"><div class="eyebrow"><i></i><span id="subtitle">1988 &nbsp;/&nbsp; Power unit</span></div><h2 id="title">Honda RA168E</h2></div>
   <div id="partsbar"><select id="parts" aria-label="Inspect a component"></select><button id="tags" title="Label key assemblies" aria-pressed="false">Labels</button><button id="show" hidden>Show all</button></div>
+  <div id="angles" hidden>
+   <select id="angleView" aria-label="Car camera"><option value="default">Camera</option><option value="profile">Side profile</option><option value="front">Front wing</option><option value="cockpit">Cockpit</option><option value="rear">Rear wing</option><option value="overhead">Overhead</option><option value="brake">Front brake</option><option value="motor">Engine bay</option></select>
+   <button id="bodywork" aria-pressed="false">Lift bodywork</button>
+  </div>
   <div id="focusbar" hidden><button data-solo="rotor">Rotating assembly</button><button data-solo="valves">Valve train</button></div>
   <div id="detail" hidden><button id="close" class="circle" aria-label="Close part information">×</button><div class="eyebrow" id="partgroup"></div><h3 id="partname"></h3><p id="info"></p><div class="row"><button id="isolate">Isolate</button><button id="hide">Hide</button></div></div>
   <nav id="modes" aria-label="Engine views">
@@ -67,7 +71,7 @@
  <form method="dialog"><button class="circle" aria-label="Close guide">×</button></form>
  <div class="eyebrow"><i></i> FED. &nbsp; / &nbsp; 002</div>
  <h2>Exhibit guide</h2>
- <p>Drag to orbit, scroll or pinch to zoom. Pan with two fingers or Shift and drag. Tap a part or choose it in the list. Use <b>R</b> to reset the camera.</p>
+ <p>Drag to orbit, scroll or pinch to zoom. Pan with two fingers or Shift and drag. Tap a part or choose it in the list. In <b>Inspect the car</b>, try the camera presets or lift the bodywork to see the engine in place. Use <b>R</b> to reset the camera.</p>
  <p>Choose <b>Cutaway</b> to follow cylinder A1 through 720°. Amber marks combustion and exhaust. Blue follows the incoming charge. Pause to scrub by hand.</p>
  <p>On the <b>test bench</b>, switch on ignition and press Start. Hold the pedal or <b>W</b> to rev. Drag down for proportional input. In <b>Drivetrain</b> shift using + and − or E and Q. Launch in first.</p>
  <div class="setting"><label for="quality">Rendering</label><select id="quality"><option>Auto</option><option>Performance</option><option>Balanced</option><option>Ultra</option></select></div>
