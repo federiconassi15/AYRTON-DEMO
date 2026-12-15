@@ -315,6 +315,8 @@ function update(t){
   }
   lastGauge=t
  }
+ const close=!!(selected||zoom<.79||viewpoint&&!['profile','overhead'].includes($('angleView').value))
+ document.body.classList.toggle('closeup',close)
  let v=cameraFor(innerWidth,innerHeight)
  if(!pos||motionless)pos=v
  else{
@@ -350,7 +352,7 @@ async function boot(){
  model=build();$('progress').value=3;text('stage','Preparing studio lighting');await frame();await frame()
  try{scene=display(view,model,img)}catch(err){
   if(!view.getContext('2d'))throw err
-  scene=software(view,model,img);notify('Compatibility rendering · lower detail')
+  scene=software(view,model,img);$('quality').title='Compatibility renderer active'
  }
  $('progress').value=4;bind();panels()
  view.addEventListener('webglcontextlost',ev=>{ev.preventDefault();live=false;release();notify('Graphics context lost. Restoring…')})

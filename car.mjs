@@ -46,6 +46,13 @@ function wheel(g,rear,s){
  g.cylinder(P(-.065,.13,b+.031),P(-.063,.126,b+.036),.0042,'black',7)
  const d=b-.045
  g.part('brake'+(rear?'R':'F')+s,face+(rear?' rear':' front')+' brake','The ventilated carbon disc turns with the axle inside a fixed caliper. Hide the slick to inspect it.','car')
+ // The upright, centre bearing and threaded stub remain when the wheel is removed.
+ const base=rear?-.178:-.118
+ g.lathe(o,a,[[base,.024],[base,.046],[d-.046,.043],[d-.039,.062],[d-.024,.063],[d-.02,.046],[d+.006,.046],[d+.009,.04],[d+.009,.028],[d+.012,.028],[d+.012,0]],'iron',34)
+ g.ring(P(0,0,d+.01),a,.036,.002,'steel',32,6)
+ g.lathe(o,a,[[d+.011,.024],[d+.018,.025],[d+.019,.019],[b+.013,.018],[b+.013,.012],[d+.025,.011]],'steel',30)
+ for(let row=0;row<6;row++)g.ring(P(0,0,d+.024+row*.005),a,.018,.0015,'alloy',24,4)
+ g.cylinder(P(0,0,d+.021),P(0,0,d+.027),.012,'dark',20)
  g.lathe(o,a,[[d-.026,.043],[d-.026,.133],[d-.016,.133],[d-.015,.115],[d-.01,.115],[d-.009,.133],[d,.133],[d,.066],[d+.004,.063],[d+.004,.043]],'iron',56)
  for(let r of [.081,.118,.128])g.ring(P(0,0,d),a,r,.0009,'cast',48,4)
  for(let j=0;j<18;j++){

@@ -194,3 +194,17 @@ body[data-mode=car] #detail{bottom:auto}
  body[data-mode=car] #detail{bottom:auto}
  #angles{bottom:68px}
 }
+
+.closeup header .brand,.closeup header .right,.closeup #nameplate,.closeup #tools,.closeup #intro{
+ background:rgba(248,248,246,.94);box-shadow:0 0 0 9px rgba(248,248,246,.94);
+ border-radius:12px;backdrop-filter:blur(8px)
+}
+.closeup #nameplate h2{font-size:clamp(24px,2.4vw,36px);margin-top:5px}
+.closeup #nameplate .eyebrow{font-size:9px}
+.closeup #nameplate{top:max(13vh,92px)}
+
+@media(max-width:760px),(max-height:530px){
+ .closeup #nameplate{display:none}
+ .closeup #partsbar{top:73px}
+ .closeup header .brand,.closeup header .right,.closeup #tools{box-shadow:0 0 0 4px rgba(248,248,246,.94)}
+}
