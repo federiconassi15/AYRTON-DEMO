@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f5">
+<meta name="description" content="Take apart a 1988 McLaren MP4/4, inspect the Honda RA168E and try a simulated engine bench. An independent FED. engineering exhibit.">
+<title>FED. 002 — Engineering the Legend</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23eb3419' d='M4 42 21 6h24L28 42z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-mode="home">
+<div id="load"><strong>FED<span>.</span></strong><div><progress id="progress" max="5" value="0"></progress><p id="stage" role="status">Loading the exhibition</p><button id="retry" hidden onclick="location.reload()">Try again</button></div></div>
+<noscript>Enable JavaScript to run this interactive exhibit.</noscript>
+<canvas id="view" tabindex="0" aria-label="Interactive 3D model. Drag or use arrow keys to orbit. Press plus and minus to zoom. Use the parts menu to select components."></canvas>
+<div id="labels"></div>
+<header>
+ <div class="brand"><button id="home" aria-label="Return to exhibition">FED<span>.</span></button><div class="line"></div><div class="small">AI Experiments <b>/</b> 002</div></div>
+ <div class="right"><button id="back" class="bare" hidden>← &nbsp; Return to car</button>
+ <button id="audio" aria-pressed="false" class="bare"><svg viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2Z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg><span>Sound off</span></button>
+ <button id="about" class="circle" aria-label="Guide and settings" title="Guide and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button></div>
+</header>
+<main>
+ <section id="intro">
+  <div class="eyebrow"><i></i> Engineering the legend</div>
+  <h1>McLaren MP4/4</h1>
+  <p>1988 &nbsp; / &nbsp; Honda RA168E &nbsp; / &nbsp; Twin-turbo V6</p>
+ </section>
+ <div id="actions"><button id="explore" class="primary">Explore the engine <span>↗</span></button><button id="inspect">Inspect the car</button></div>
+ <div id="caption"><div class="small">Exhibition &nbsp; / &nbsp; 01</div><span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</span></div>
+ <section id="workspace" hidden>
+  <div id="nameplate"><div class="eyebrow"><i></i><span id="subtitle">1988 &nbsp;/&nbsp; Power unit</span></div><h2 id="title">Honda RA168E</h2></div>
+  <div id="partsbar"><select id="parts" aria-label="Inspect a component"></select><button id="tags" title="Label key assemblies" aria-pressed="false">Labels</button><button id="show" hidden>Show all</button></div>
+  <div id="focusbar" hidden><button data-solo="rotor">Rotating assembly</button><button data-solo="valves">Valve train</button></div>
+  <div id="detail" hidden><button id="close" class="circle" aria-label="Close part information">×</button><div class="eyebrow" id="partgroup"></div><h3 id="partname"></h3><p id="info"></p><div class="row"><button id="isolate">Isolate</button><button id="hide">Hide</button></div></div>
+  <nav id="modes" aria-label="Engine views">
+   <button data-mode="engine">Inspect</button><button data-mode="explode">Explode</button><button data-mode="cut">Cutaway</button><button data-mode="bench">Test bench</button><button data-mode="drive">Drivetrain</button>
+  </nav>
+  <div id="apart" class="control" hidden><label for="distance">Separation</label><input type="range" min="0" max="100" value="80" id="distance"><output id="percentage">80%</output></div>
+  <div id="cycle" class="control" hidden><button id="turn">Pause</button><label for="angle">A1</label><input id="angle" type="range" min="0" max="720" step="1" value="0"><output id="phase">Power</output></div>
+  <div id="exterior" hidden><button id="extract" class="primary">Explore the engine <span>↗</span></button></div>
+  <section id="bench" hidden>
+   <div id="meter">
+    <div class="dial"><svg viewBox="0 0 240 193" aria-hidden="true"><g id="ticks"></g><path id="arc" d="M44 177 A98 98 0 1 1 196 177" pathLength="100"/><path id="needle" d="M120 2V31"/></svg>
+     <div class="rpm"><strong id="rev">0</strong><small>RPM</small></div>
+     <div id="status">Ignition off</div>
+    </div>
+    <div class="stats" id="road"><span><strong id="speed">—</strong> km/h</span><div id="shifts"><button id="minus" aria-label="Shift down">−</button><b id="gear">N</b><button id="plus" aria-label="Shift up">+</button></div></div>
+    <div class="stats" id="readings"><div><b id="boost">1.00</b><small>bar abs</small></div><div><b id="torque">0</b><small>N·m</small></div><div><b id="power">0</b><small>kW</small></div></div>
+    <div class="stats extra"><div><b id="turbo">0</b><small>turbo rpm</small></div><div><b id="temp">25</b><small>coolant °C</small></div></div>
+    <div class="small calc">Simulated data</div>
+   </div>
+   <div id="rigtools">
+    <div class="row"><button id="ignition" aria-pressed="false">Ignition</button><button id="start" disabled>Start</button></div>
+    <div class="row"><button id="inset" aria-pressed="false">Cutaway</button><button id="slow" aria-pressed="false">Slow 1:200</button></div>
+    <label id="resistance" for="loadset">Load<input type="range" min="0" max="100" value="17" id="loadset"><output id="loading">17%</output></label>
+   </div>
+   <div id="accelerator"><div class="small">Throttle</div><b id="percent">0%</b><button id="pedal" aria-label="Accelerator. Hold or drag down. Keyboard W or up arrow."></button><span>Hold to rev</span></div>
+  </section>
+ </section>
+ <div id="tools">
+  <button id="autoplay" class="circle" title="Toggle automatic orbit" aria-label="Pause orbit"><svg viewBox="0 0 24 24"><path id="playIcon" d="M9 5v14m6-14v14"/></svg></button>
+  <button id="reset" class="circle" title="Reset view (R)" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M3 16v5h5m8 0h5v-5m0-8V3h-5"/><circle cx="12" cy="12" r="4"/></svg></button>
+ </div>
+ <div id="track" hidden><div class="eyebrow" id="tracking">Releasing bodywork</div><div><b id="travel"></b></div></div>
+ <div id="notice" role="status"></div>
+</main>
+<dialog id="guide">
+ <form method="dialog"><button class="circle" aria-label="Close guide">×</button></form>
+ <div class="eyebrow"><i></i> FED. &nbsp; / &nbsp; 002</div>
+ <h2>Exhibit guide</h2>
+ <p>Drag to orbit, scroll or pinch to zoom. Pan with two fingers or Shift and drag. Tap a part or choose it in the list. Use <b>R</b> to reset the camera.</p>
+ <p>Choose <b>Cutaway</b> to follow cylinder A1 through 720°. Amber marks combustion and exhaust. Blue follows the incoming charge. Pause to scrub by hand.</p>
+ <p>On the <b>test bench</b>, switch on ignition and press Start. Hold the pedal or <b>W</b> to rev. Drag down for proportional input. In <b>Drivetrain</b> shift using + and − or E and Q. Launch in first.</p>
+ <div class="setting"><label for="quality">Rendering</label><select id="quality"><option>Auto</option><option>Performance</option><option>Balanced</option><option>Ultra</option></select></div>
+ <div class="setting"><label for="volume">Audio level</label><input type="range" id="volume" min="0" max="100" value="52"></div>
+ <div class="setting"><label for="reduce">Reduce motion</label><input type="checkbox" id="reduce"></div>
+ <div class="setting"><label for="perf">Show frame rate</label><input type="checkbox" id="perf"></div>
+ <p class="fine">An independent educational reconstruction. Geometry, timing, gear ratios and torque are approximate. All audio is synthesized. The helmet honours Ayrton Senna. No affiliation or endorsement.</p>
+ <a href="https://github.com/federiconassi15/AYRTON-DEMO#readme" target="_blank" rel="noopener">Research and source code ↗</a>
+</dialog>
+<div id="fps" hidden></div>
+<script type="module" src="./app.mjs"></script>
+</body></html>
